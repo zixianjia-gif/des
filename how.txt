@@ -1,0 +1,70 @@
+在 Windows 系统下运行你的这套 **DES 锂提取（DES\_Lithium\_Extraction）** 机器学习和优化代码，最稳妥的方式是使用命令提示符（CMD）或 PowerShell，并配合 Python 虚拟环境来隔离 RDKit、XGBoost 和 Optuna 等重量级依赖。
+
+以下是详细的操作步骤：
+
+### 第一步：打开命令行并进入项目目录
+
+1.  按下键盘上的 `Win + R` 键，输入 `cmd` 或 `powershell`，然后按回车打开命令行工具。
+2.  使用 `cd /d` 命令切换到你刚刚创建文件的 D 盘目录：
+    ```cmd
+    cd /d D:\DES_Lithium_Extraction\
+    ```
+
+### 第二步：创建并激活虚拟环境（强烈推荐）
+
+为了防止这些科学计算库与你电脑上其他的 Python 项目发生冲突，建议在当前目录下创建一个独立的虚拟环境。
+
+1.  **创建虚拟环境**（命名为 `venv`）：
+    ```cmd
+    python -m venv venv
+    ```
+2.  **激活虚拟环境**：
+      * 如果你使用的是 **命令提示符 (CMD)**：
+        ```cmd
+        venv\Scripts\activate
+        ```
+      * 如果你使用的是 **PowerShell**：
+        ```powershell
+        .\venv\Scripts\Activate.ps1
+        ```
+        *(注：如果 PowerShell 报错提示“在此系统上禁止运行脚本”，请右键以管理员身份重新打开 PowerShell，执行命令 `Set-ExecutionPolicy RemoteSigned`，输入 `Y` 确认后，再重新执行激活命令。)*
+
+激活成功后，你的命令行提示符最前面会出现 `(venv)` 字样。
+
+### 第三步：安装项目依赖
+
+在带有 `(venv)` 的命令行中，运行以下命令来安装 `requirements.txt` 中列出的所有 Python 库。建议加上国内镜像源以提高下载速度：
+
+```cmd
+pip install --upgrade pip
+pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+### 第四步：运行测试与主程序
+
+依赖全部安装成功后，你就可以开始运行代码了。
+
+**1. 运行自动化测试用例（验证功能）**
+你的项目中包含了一个写好 7 个综合示例的测试文件，执行它来验证整个数据流（从数据库读取 -\> RDKit 特征提取 -\> 模型训练 -\> Optuna 优化）是否跑通：
+
+```cmd
+python example_usage.py
+```
+
+此时你应该能看到控制台打印出各个步骤的执行日志、模型准确率以及帕累托优化的结果。
+
+**2. 运行交互式命令行 (CLI) 界面**
+如果测试一切正常，你可以启动主程序，使用你设计的 10 个 CLI 命令进行交互式操作：
+
+```cmd
+python app.py
+```
+
+进入程序后，可以输入 `help` 来查看所有可用的命令菜单。
+
+-----
+
+### 💡 Windows 常见避坑指南
+
+  * **C++ Build Tools 报错**：如果在 `pip install` 阶段，特别是在安装 `xgboost` 或其他库时满屏红字报错，通常是因为 Windows 缺少底层编译环境。你需要去微软官网下载安装 [Microsoft C++ Build Tools](https://www.google.com/search?q=https://visualstudio.microsoft.com/visual-cpp-build-tools/)，并在安装时勾选“**使用 C++ 的桌面开发**”。
+  * **RDKit 找不到 DLL**：虽然 RDKit 现在的 pip 安装体验已经极大改善，但在 Windows 下偶尔会因为缺少底层依赖提示 `ImportError: DLL load failed`。如果遇到这种情况，建议放弃原生的 Python 虚拟环境，改用 **Miniconda**，并通过 `conda install -c conda-forge rdkit` 来处理底层依赖。
